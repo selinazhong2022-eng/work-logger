@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐮 牛马打卡器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+@keyframes float {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+  70%  { transform: scale(1);    box-shadow: 0 0 0 14px rgba(255,255,255,0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+}
+@keyframes slide-up {
+  from { opacity:0; transform: translateY(10px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #f0eeff;
+  --surface: #ffffff;
+  --surface2:#f7f5ff;
+  --border:  #e4deff;
+  --text:    #1e1a3a;
+  --text2:   #7066a0;
+  --text3:   #b8b0d8;
+
+  /* semantic */
+  --work:    #4f46e5;
+  --work-lt: #ede9fe;
+  --fish:    #f97316;
+  --fish-lt: #fff3e9;
+  --green:   #10b981;
+  --green-lt:#d1fae5;
+  --pink:    #ec4899;
+  --pink-lt: #fce7f3;
+  --yellow:  #f59e0b;
+  --yellow-lt:#fef3c7;
+
+  /* left panel state gradients */
+  --grad-morning: linear-gradient(145deg,#ffd89b,#ff9a9e);
+  --grad-active:  linear-gradient(145deg,#a18cd1,#fbc2eb);
+  --grad-lunch:   linear-gradient(145deg,#84fab0,#8fd3f4);
+  --grad-off:     linear-gradient(145deg,#fccb90,#d57eeb);
+
+  --radius:    14px;
+  --radius-sm: 9px;
+  --shadow:    0 2px 12px rgba(79,70,229,0.08);
+  --shadow-md: 0 4px 24px rgba(79,70,229,0.12);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* ── LAYOUT ── */
+.app {
+  display: grid;
+  grid-template-rows: 56px 1fr;
+  height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.header-left .logo { font-size: 22px; }
+.header-left .brand {
+  background: linear-gradient(90deg, #4f46e5, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-center {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.04em;
+}
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.status-badge {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.status-badge.active  { background: linear-gradient(90deg,#4f46e5,#7c3aed); color:#fff; }
+.status-badge.morning { background: linear-gradient(90deg,#f59e0b,#f97316); color:#fff; }
+.status-badge.lunch   { background: linear-gradient(90deg,#10b981,#06b6d4); color:#fff; }
+.status-badge.off     { background: linear-gradient(90deg,#ec4899,#8b5cf6); color:#fff; }
+
+/* ── MAIN GRID ── */
+.main {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  transition: background 0.6s ease;
+}
+
+/* Gradient background set via JS on .left-panel */
+.left-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transition: opacity 0.6s;
+}
+
+/* Decorative blobs */
+.left-panel .blob1,
+.left-panel .blob2 {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.25;
+  filter: blur(40px);
+  pointer-events: none;
+}
+.left-panel .blob1 { width:180px; height:180px; top:-40px; right:-30px; background:#fff; }
+.left-panel .blob2 { width:130px; height:130px; bottom:80px; left:-20px; background:#fff; }
+
+.meme-zone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 28px 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── STATE DISPLAY ── */
+.state-display {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.state-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  backdrop-filter: blur(8px);
+  margin-bottom: 14px;
+  animation: pulse-ring 2.8s ease-in-out infinite;
+}
+.state-display .state-icon {
+  font-size: 42px;
+  line-height: 1;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+.state-display .state-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  margin-bottom: 5px;
+  letter-spacing: -0.02em;
+}
+.state-display .state-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  font-weight: 500;
+}
+
+/* ── MEME CARD (speech bubble) ── */
+.meme-card {
+  width: 100%;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 18px 22px 16px;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  transition: opacity 0.4s;
+}
+/* Speech bubble tail */
+.meme-card::after {
+  content: '';
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 14px solid rgba(255,255,255,0.88);
+}
+
+.meme-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.meme-label::before { content:''; flex:1; height:1px; background: var(--border); }
+.meme-label::after  { content:''; flex:1; height:1px; background: var(--border); }
+
+.meme-text {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-line;
+  text-align: center;
+}
+
+.meme-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.meme-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.meme-dot.active {
+  background: #fff;
+  transform: scale(1.4);
+}
+
+/* ── LEFT BOTTOM BAR ── */
+.left-bottom {
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.progress-today {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mini-pill.work { background: rgba(255,255,255,0.5); color: var(--work); }
+.mini-pill.fish { background: rgba(255,255,255,0.5); color: var(--fish); }
+.mini-pill .pip { width:7px; height:7px; border-radius:50%; }
+.mini-pill.work .pip { background: var(--work); }
+.mini-pill.fish .pip { background: var(--fish); }
+
+.missed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(239,68,68,0.15);
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(239,68,68,0.3);
+}
+
+.checkin-btn {
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.75);
+  border: none;
+  color: var(--work);
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.checkin-btn:hover {
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(79,70,229,0.2);
+  transform: translateY(-1px);
+}
+.checkin-btn:active { transform: translateY(0); }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 4px;
+}
+
+.tab-btn {
+  padding: 8px 18px;
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  transition: color 0.2s, background 0.2s;
+  position: relative;
+  bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: none;
+}
+.tab-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+.tab-btn.active {
+  color: var(--work);
+  background: var(--bg);
+  border-color: var(--border);
+  font-weight: 700;
+}
+
+.tab-content {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  flex-direction: column;
+  gap: 14px;
+}
+.tab-content.active { display: flex; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── SUMMARY HEADLINE ── */
+.summary-headline {
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  background: linear-gradient(135deg, var(--work) 0%, #8b5cf6 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.summary-headline::after {
+  content: '✦ ✦ ✦';
+  position: absolute;
+  right: 20px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  opacity: 0.15;
+  letter-spacing: 6px;
+}
+.summary-headline .headline-text {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.summary-headline .headline-sub { font-size: 12px; opacity: 0.85; }
+
+/* ── STAT CARDS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.stat-card.work::before  { background: linear-gradient(90deg,#4f46e5,#7c3aed); }
+.stat-card.fish::before  { background: linear-gradient(90deg,#f97316,#ef4444); }
+.stat-card.neutral::before { background: linear-gradient(90deg,#ec4899,#8b5cf6); }
+
+.stat-card .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-card .stat-val { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.stat-card .stat-unit { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.stat-card.work .stat-val    { color: var(--work); }
+.stat-card.fish .stat-val    { color: var(--fish); }
+.stat-card.neutral .stat-val { color: var(--pink); }
+
+/* ── CHART CARD ── */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+.chart-card .chart-title {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.chart-wrap { position: relative; height: 160px; }
+
+/* ── TIMELINE ── */
+.timeline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+.timeline-title {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.timeline-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--text3);
+  font-size: 13px;
+}
+.tl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tl-item:last-child { border-bottom: none; }
+
+.tl-hour {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  width: 36px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.tl-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.tl-dot.work { background: var(--work); box-shadow: 0 0 0 3px var(--work-lt); }
+.tl-dot.fish { background: var(--fish); box-shadow: 0 0 0 3px var(--fish-lt); }
+
+.tl-body { flex: 1; }
+.tl-main { font-size: 13px; font-weight: 600; color: var(--text); }
+.tl-sub  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── TASK LIST ── */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.task-item .task-who { font-weight: 700; color: var(--work); }
+.task-item .task-what { color: var(--text2); font-size: 12px; }
+.task-item .task-count {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--work-lt);
+  color: var(--work);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30,26,58,0.5);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 500px;
+  max-width: 94vw;
+  padding: 30px 34px;
+  box-shadow: 0 24px 64px rgba(79,70,229,0.18);
+  transform: translateY(14px) scale(0.98);
+  transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s;
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+/* Progress bar steps */
+.modal-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 26px;
+  justify-content: center;
+}
+.step-dot {
+  width: 28px; height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+  transition: background 0.25s, width 0.25s;
+}
+.step-dot.done    { background: var(--green); }
+.step-dot.active  { background: linear-gradient(90deg, var(--work), #8b5cf6); width: 40px; }
+
+.modal-q {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 5px;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+.modal-sub {
+  font-size: 13px;
+  color: var(--text2);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* ── YES/NO BUTTONS ── */
+.yesno {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.yn-btn {
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.yn-btn:hover {
+  border-color: var(--work);
+  background: var(--work-lt);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79,70,229,0.15);
+}
+.yn-btn.fish-btn:hover {
+  border-color: var(--fish);
+  background: var(--fish-lt);
+  box-shadow: 0 6px 20px rgba(249,115,22,0.15);
+}
+.yn-btn .yn-icon { font-size: 32px; }
+
+/* ── CHIPS ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.chip:hover { border-color: var(--text3); color: var(--text); background: var(--surface); }
+.chip.selected {
+  border-color: var(--work);
+  background: var(--work-lt);
+  color: var(--work);
+}
+.chip.selected.fish-chip {
+  border-color: var(--fish);
+  background: var(--fish-lt);
+  color: var(--fish);
+}
+.chip.selected.work-chip {
+  border-color: var(--work);
+  background: var(--work-lt);
+  color: var(--work);
+}
+
+/* ── MODAL INPUTS ── */
+.modal-input, .modal-textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.modal-input:focus, .modal-textarea:focus {
+  border-color: var(--work);
+  box-shadow: 0 0 0 4px rgba(79,70,229,0.1);
+}
+.modal-textarea { resize: vertical; min-height: 72px; }
+.modal-input::placeholder, .modal-textarea::placeholder { color: var(--text3); }
+
+.other-input-wrap { margin-top: 10px; display: none; }
+.other-input-wrap.show { display: block; }
+
+/* ── MODAL FOOTER ── */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.btn {
+  padding: 10px 22px;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--work), #8b5cf6);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(79,70,229,0.3);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(79,70,229,0.4);
+  transform: translateY(-1px);
+}
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-ghost {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 2px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 22px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--green); color: #fff; border-color: var(--green); }
+.toast.info    { background: var(--work); color: #fff; border-color: var(--work); }
+
+/* ── MISC ── */
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+}
+.empty-state {
+  text-align: center;
+  padding: 28px 20px;
+  color: var(--text3);
+}
+.empty-state .es-icon { font-size: 32px; margin-bottom: 8px; }
+.empty-state .es-text { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <span class="logo">🐮</span>
+      <span class="brand">牛马打卡器</span>
+    </div>
+    <div class="header-center" id="clock">--:--:--</div>
+    <div class="header-right">
+      <span id="statusBadge" class="status-badge active">▶ 上班中</span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel" id="leftPanel">
+      <div class="blob1"></div>
+      <div class="blob2"></div>
+      <div class="meme-zone">
+        <div class="state-display" id="stateDisplay">
+          <div class="state-icon-wrap">
+            <span class="state-icon" id="stateIcon">🐮</span>
+          </div>
+          <div class="state-title" id="stateTitle">上班中</div>
+          <div class="state-sub" id="stateSub">加油，牛马！</div>
+        </div>
+        <div class="meme-card">
+          <div class="meme-label">今日毒鸡汤</div>
+          <div class="meme-text" id="memeText">正在加载...</div>
+        </div>
+        <div class="meme-nav" id="memeNav"></div>
+      </div>
+      <div class="left-bottom">
+        <div class="progress-today" id="progressToday">
+          <div class="mini-pill work">
+            <span class="pip"></span>
+            <span id="workedCount">0</span> 小时干活
+          </div>
+          <div class="mini-pill fish">
+            <span class="pip"></span>
+            <span id="fishCount">0</span> 小时摸鱼
+          </div>
+          <span id="missedBadge" style="display:none" class="missed-badge">⚠ <span id="missedCount">0</span> 未打卡</span>
+        </div>
+        <button class="checkin-btn" onclick="openManualCheckin()">＋ 手动打卡</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('today', this)">今天</button>
+        <button class="tab-btn" onclick="switchTab('week', this)">本周</button>
+        <button class="tab-btn" onclick="switchTab('month', this)">本月</button>
+        <button class="tab-btn" onclick="switchTab('all', this)">全部记录</button>
+      </div>
+
+      <!-- TODAY TAB -->
+      <div class="tab-content active" id="tab-today">
+        <div class="summary-headline" id="todayHeadline">
+          <div class="headline-text">今天还没有记录</div>
+          <div class="headline-sub">等待第一次打卡...</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card work">
+            <div class="stat-label">干活</div>
+            <div class="stat-val" id="stat-today-work">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card fish">
+            <div class="stat-label">摸鱼</div>
+            <div class="stat-val" id="stat-today-fish">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">打卡率</div>
+            <div class="stat-val" id="stat-today-rate">0%</div>
+            <div class="stat-unit">共6次</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">今日构成</div>
+          <div class="chart-wrap"><canvas id="chartToday"></canvas></div>
+        </div>
+        <div class="timeline-card">
+          <div class="timeline-title">打卡记录</div>
+          <div id="todayTimeline"><div class="timeline-empty">今天还没有打卡记录 🐟</div></div>
+        </div>
+      </div>
+
+      <!-- WEEK TAB -->
+      <div class="tab-content" id="tab-week">
+        <div class="summary-headline" id="weekHeadline">
+          <div class="headline-text">本周数据</div>
+          <div class="headline-sub">加载中...</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card work">
+            <div class="stat-label">干活</div>
+            <div class="stat-val" id="stat-week-work">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card fish">
+            <div class="stat-label">摸鱼</div>
+            <div class="stat-val" id="stat-week-fish">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">最爱摸鱼日</div>
+            <div class="stat-val" id="stat-week-topfish" style="font-size:16px">—</div>
+            <div class="stat-unit">&nbsp;</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">本周每日分布</div>
+          <div class="chart-wrap"><canvas id="chartWeek"></canvas></div>
+        </div>
+        <div class="timeline-card">
+          <div class="timeline-title">为谁打工</div>
+          <div id="weekTaskList" class="task-list"><div class="timeline-empty">本周暂无记录</div></div>
+        </div>
+      </div>
+
+      <!-- MONTH TAB -->
+      <div class="tab-content" id="tab-month">
+        <div class="summary-headline" id="monthHeadline">
+          <div class="headline-text">本月数据</div>
+          <div class="headline-sub">加载中...</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card work">
+            <div class="stat-label">干活</div>
+            <div class="stat-val" id="stat-month-work">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card fish">
+            <div class="stat-label">摸鱼</div>
+            <div class="stat-val" id="stat-month-fish">0</div>
+            <div class="stat-unit">小时</div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">最大雇主</div>
+            <div class="stat-val" id="stat-month-boss" style="font-size:16px">—</div>
+            <div class="stat-unit">&nbsp;</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">本月每周分布</div>
+          <div class="chart-wrap"><canvas id="chartMonth"></canvas></div>
+        </div>
+        <div class="timeline-card">
+          <div class="timeline-title">为谁打工</div>
+          <div id="monthTaskList" class="task-list"><div class="timeline-empty">本月暂无记录</div></div>
+        </div>
+      </div>
+
+      <!-- ALL TAB -->
+      <div class="tab-content" id="tab-all">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <div class="section-label" style="margin:0;border:none">所有打卡记录（最新在前）</div>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 12px" onclick="exportLogs()">导出 JSON</button>
+        </div>
+        <div id="allLogsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-steps" id="modalSteps"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────
+// DATA LAYER
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'wl_logs';
+
+function getLogs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveLogs(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+function addLog(entry) {
+  const logs = getLogs();
+  logs.push(entry);
+  saveLogs(logs);
+}
+
+function toDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getWeekStart(d) {
+  const dt = new Date(d);
+  const day = dt.getDay(); // 0=Sun
+  const diff = day === 0 ? -6 : 1 - day; // make Mon=start
+  dt.setDate(dt.getDate() + diff);
+  return toDateStr(dt);
+}
+
+function hasLoggedThisHour(hour, dateStr) {
+  return getLogs().some(l => l.date === dateStr && l.hour === hour);
+}
+
+function getLogsForDate(dateStr) {
+  return getLogs().filter(l => l.date === dateStr);
+}
+
+function getLogsForWeek(weekStartStr) {
+  // Compute end date as string to avoid UTC offset issues
+  const endDate = new Date(weekStartStr + 'T00:00:00');
+  endDate.setDate(endDate.getDate() + 6);
+  const weekEndStr = toDateStr(endDate);
+  return getLogs().filter(l => l.date >= weekStartStr && l.date <= weekEndStr);
+}
+
+function getLogsForMonth(year, month) {
+  return getLogs().filter(l => {
+    const d = new Date(l.date);
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ─────────────────────────────────────────────
+// MEME SYSTEM
+// ─────────────────────────────────────────────
+const MEMES = {
+  morning: [
+    "早上好！牛马们，新的一天开始了 🌅\n别急，先看看手机再说",
+    "Good morning!\nAnother day, another ¥0/hr（实习生泪目）",
+    "9点了。装作认真工作的时间到了 🐮",
+    "上班第一步：泡茶\n上班第二步：发呆\n上班第三步：装作在看文件",
+  ],
+  working: [
+    "感谢老板给机会\n感谢自己今天没躺平 💪",
+    "I'm not lazy,\nI'm on energy-saving mode 🔋 1%",
+    "努力工作是为了\n让老板买更好的车 🚗",
+    "打工人打工魂\n打工人要有精气神！",
+    "No one:\n...\nMe at 10:03am: pretending to read docs",
+    "工作再忙\n也要记得摸鱼 🐟",
+    "每天都在用生命换money\n但money在哪里？",
+    "心在摸鱼\n人在工位\n完美的平衡",
+  ],
+  fish: [
+    "摸鱼不是懒，是在充电 ⚡",
+    "The fish won't catch itself 🐟",
+    "在公司发呆的第N天\n工资照样打进来 😌",
+    "Productivity is a spectrum\nand I am at one end of it",
+    "躺平就是我的工作态度\n反了？",
+    "摸鱼摸得好\n下班下得早",
+    "鱼：被我摸了\n工作：还没开始\n状态：极佳",
+  ],
+  lunch: [
+    "午休时间！牛马也要充电 🍜",
+    "不好好午睡\n下午怎么有力气摸鱼",
+    "Lunch break =\nthe only meeting I enjoy ☕",
+    "午饭吃什么\n是人生最重要的问题",
+    "饭后不宜工作\n科学建议先休息两小时",
+  ],
+  off: [
+    "自由了！短暂的自由...\n明天见 👋",
+    "I survived another day\nof late-stage capitalism 🎉",
+    "下班后的一小时\n顶上班时的三小时",
+    "牛马下班了\n明天继续 🐂",
+    "Clock out.\nUnbothered. Moisturized. Thriving.",
+    "终于可以做\n一个完整的人了",
+    "下班快乐\n明天悲剧",
+  ],
+};
+
+let currentMemeCategory = 'working';
+let currentMemeIdx = 0;
+let memeTimer = null;
+
+function getMemesForState(state) {
+  const map = { morning: 'morning', active: 'working', fish_active: 'fish', lunch: 'lunch', off: 'off' };
+  return MEMES[map[state] || 'working'];
+}
+
+function renderMeme(idx) {
+  const memes = getMemesForState(currentMemeCategory);
+  const text = memes[idx % memes.length];
+  document.getElementById('memeText').textContent = text;
+  // dots
+  const nav = document.getElementById('memeNav');
+  nav.innerHTML = '';
+  memes.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'meme-dot' + (i === idx % memes.length ? ' active' : '');
+    d.onclick = () => { currentMemeIdx = i; renderMeme(i); };
+    nav.appendChild(d);
+  });
+}
+
+function nextMeme() {
+  const memes = getMemesForState(currentMemeCategory);
+  currentMemeIdx = (currentMemeIdx + 1) % memes.length;
+  renderMeme(currentMemeIdx);
+}
+
+function startMemeRotation() {
+  if (memeTimer) clearInterval(memeTimer);
+  memeTimer = setInterval(nextMeme, 5 * 60 * 1000); // every 5 min
+}
+
+function setMemeCategory(cat) {
+  if (cat === currentMemeCategory) return;
+  currentMemeCategory = cat;
+  currentMemeIdx = 0;
+  renderMeme(0);
+}
+
+// ─────────────────────────────────────────────
+// TIME STATE ENGINE
+// ─────────────────────────────────────────────
+const CHECK_HOURS = [10, 11, 14, 15, 16, 17];
+
+function getTimeState(h, m) {
+  const mins = h * 60 + m;
+  if (mins < 9 * 60) return 'morning';
+  if (mins < 11 * 60 + 30) return 'active';
+  if (mins < 13 * 60 + 10) return 'lunch';
+  if (mins < 17 * 60) return 'active';
+  return 'off';
+}
+
+const STATE_CONFIG = {
+  morning: { icon: '☀️', title: '早上好', sub: '先别急着上班~', badge: '☀ 上班前', badgeClass: 'morning', meme: 'morning',
+             grad: 'linear-gradient(145deg,#ffd89b,#ff9a9e)' },
+  active:  { icon: '🐮', title: '上班中', sub: '加油，牛马！', badge: '▶ 上班中', badgeClass: 'active', meme: 'working',
+             grad: 'linear-gradient(145deg,#a18cd1,#fbc2eb)' },
+  lunch:   { icon: '🍜', title: '午休中', sub: '别打扰我，在充电', badge: '🍜 午休', badgeClass: 'lunch', meme: 'lunch',
+             grad: 'linear-gradient(145deg,#84fab0,#8fd3f4)' },
+  off:     { icon: '🎉', title: '下班啦！', sub: '逃离牛棚，见到明天', badge: '🎉 下班了', badgeClass: 'off', meme: 'off',
+             grad: 'linear-gradient(145deg,#fccb90,#d57eeb)' },
+};
+
+let lastState = null;
+let modalOpen = false;
+let lastCheckinCheck = -1;
+
+function tickClock() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('clock').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+  const state = getTimeState(h, m);
+
+  // Update state display if changed
+  if (state !== lastState) {
+    lastState = state;
+    const cfg = STATE_CONFIG[state];
+    document.getElementById('stateIcon').textContent = cfg.icon;
+    document.getElementById('stateTitle').textContent = cfg.title;
+    document.getElementById('stateSub').textContent = cfg.sub;
+    const badge = document.getElementById('statusBadge');
+    badge.textContent = cfg.badge;
+    badge.className = `status-badge ${cfg.badgeClass}`;
+    document.getElementById('leftPanel').style.background = cfg.grad;
+    setMemeCategory(cfg.meme);
+    updateLeftBottom();
+  }
+
+  // Check-in trigger: within first 3 min of a check hour
+  if (m < 3 && state === 'active') {
+    const key = `${toDateStr(now)}-${h}`;
+    if (CHECK_HOURS.includes(h) && lastCheckinCheck !== key && !modalOpen) {
+      lastCheckinCheck = key;
+      const today = toDateStr(now);
+      if (!hasLoggedThisHour(h, today)) {
+        showCheckInModal(h);
+      }
+    }
+  }
+}
+
+// On page load: check if there's a missed/due check-in right now
+function checkOnLoad() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const state = getTimeState(h, m);
+  if (state === 'active' && m < 3 && CHECK_HOURS.includes(h)) {
+    const today = toDateStr(now);
+    if (!hasLoggedThisHour(h, today)) {
+      setTimeout(() => showCheckInModal(h), 800);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// CHECK-IN MODAL
+// ─────────────────────────────────────────────
+const SUPERVISOR_TASKS = {
+  '陆莹': ['种子基金'],
+  '敖雪': ['周报', 'REITs', 'ABS'],
+  '庄宁': ['周报'],
+  '陈诚': ['负面清单更新'],
+};
+
+const FISH_OPTIONS = [
+  { label: '💬 聊天', val: '聊天' },
+  { label: '🤖 Claude code', val: 'Claude code' },
+  { label: '💩 拉屎', val: '拉屎' },
+  { label: '📱 管理生活', val: '管理生活' },
+  { label: '✏️ 其他', val: '其他' },
+];
+
+const SUPERVISORS = ['陆莹', '敖雪', '陈诚', '庄宁', '其他'];
+
+let modalState = {};
+
+function openManualCheckin() {
+  const now = new Date();
+  const h = now.getHours();
+  showCheckInModal(h);
+}
+
+function showCheckInModal(hour) {
+  modalOpen = true;
+  modalState = { hour, step: 1, worked: null, fishActivities: [], fishOther: '', supervisor: '', task: '', taskOther: '', details: '' };
+  renderModalStep1();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  modalOpen = false;
+  document.getElementById('modalOverlay').classList.remove('open');
+  updateLeftBottom();
+  renderSummaries();
+}
+
+function setStepDots(total, current) {
+  const el = document.getElementById('modalSteps');
+  el.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i < current ? ' done' : i === current ? ' active' : '');
+    el.appendChild(d);
+  }
+}
+
+// Step 1: Yes/No
+function renderModalStep1() {
+  modalState.step = 1;
+  setStepDots(3, 1);
+  const now = new Date();
+  const h = modalState.hour;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">这个小时你干活了吗？🤔</div>
+    <div class="modal-sub">${h}:00 — ${h+1}:00 打卡</div>
+    <div class="yesno">
+      <button class="yn-btn" onclick="step1Choose(true)">
+        <span class="yn-icon">✅</span>
+        <span>干了！</span>
+      </button>
+      <button class="yn-btn fish-btn" onclick="step1Choose(false)">
+        <span class="yn-icon">🐟</span>
+        <span>没有（摸鱼）</span>
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">先不填</button>
+    </div>
+  `;
+}
+
+function step1Choose(worked) {
+  modalState.worked = worked;
+  if (worked) {
+    renderModalStep2Work();
+  } else {
+    renderModalStep2Fish();
+  }
+}
+
+// Step 2 fish: what did you do
+function renderModalStep2Fish() {
+  modalState.step = 2;
+  setStepDots(3, 2);
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">摸了什么鱼？🐟</div>
+    <div class="modal-sub">可以多选</div>
+    <div class="chips" id="fishChips"></div>
+    <div class="other-input-wrap" id="fishOtherWrap">
+      <input class="modal-input" id="fishOtherInput" type="text" placeholder="说说你在搞什么..." oninput="modalState.fishOther=this.value">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="renderModalStep1()">← 返回</button>
+      <button class="btn btn-primary" id="fishNextBtn" onclick="renderModalStep3Details()" disabled>下一步</button>
+    </div>
+  `;
+  const chips = document.getElementById('fishChips');
+  FISH_OPTIONS.forEach(opt => {
+    const c = document.createElement('div');
+    c.className = 'chip fish-chip';
+    c.textContent = opt.label;
+    c.dataset.val = opt.val;
+    c.onclick = () => toggleFishChip(c, opt.val);
+    chips.appendChild(c);
+  });
+}
+
+function toggleFishChip(el, val) {
+  if (val === '其他') {
+    el.classList.toggle('selected');
+    document.getElementById('fishOtherWrap').classList.toggle('show', el.classList.contains('selected'));
+    if (!el.classList.contains('selected')) {
+      modalState.fishActivities = modalState.fishActivities.filter(v => v !== '其他');
+    } else {
+      if (!modalState.fishActivities.includes('其他')) modalState.fishActivities.push('其他');
+    }
+  } else {
+    el.classList.toggle('selected');
+    if (el.classList.contains('selected')) {
+      if (!modalState.fishActivities.includes(val)) modalState.fishActivities.push(val);
+    } else {
+      modalState.fishActivities = modalState.fishActivities.filter(v => v !== val);
+    }
+  }
+  document.getElementById('fishNextBtn').disabled = modalState.fishActivities.length === 0;
+}
+
+// Step 2 work: who did you work for
+function renderModalStep2Work() {
+  modalState.step = 2;
+  setStepDots(4, 2);
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">给谁干的？👔</div>
+    <div class="modal-sub">选一个</div>
+    <div class="chips" id="supervisorChips"></div>
+    <div class="other-input-wrap" id="supOtherWrap">
+      <input class="modal-input" id="supOtherInput" type="text" placeholder="说说是谁..." oninput="modalState.supervisor=this.value;checkSupervisorNext()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="renderModalStep1()">← 返回</button>
+      <button class="btn btn-primary" id="supNextBtn" onclick="renderModalStep3Task()" disabled>下一步</button>
+    </div>
+  `;
+  const chips = document.getElementById('supervisorChips');
+  SUPERVISORS.forEach(name => {
+    const c = document.createElement('div');
+    c.className = 'chip work-chip';
+    c.textContent = name;
+    c.dataset.val = name;
+    c.onclick = () => chooseSupervisor(c, name);
+    chips.appendChild(c);
+  });
+}
+
+function chooseSupervisor(el, name) {
+  document.querySelectorAll('#supervisorChips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const isOther = name === '其他';
+  document.getElementById('supOtherWrap').classList.toggle('show', isOther);
+  if (isOther) {
+    modalState.supervisor = ''; // wait for text input
+  } else {
+    modalState.supervisor = name;
+    const inp = document.getElementById('supOtherInput');
+    if (inp) inp.value = '';
+  }
+  checkSupervisorNext();
+}
+
+function checkSupervisorNext() {
+  const ok = modalState.supervisor && modalState.supervisor.trim().length > 0;
+  document.getElementById('supNextBtn').disabled = !ok;
+}
+
+// Step 3 work: which task
+function renderModalStep3Task() {
+  modalState.step = 3;
+  setStepDots(4, 3);
+  const sup = modalState.supervisor;
+  const presets = SUPERVISOR_TASKS[sup] || [];
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">做什么了？📋</div>
+    <div class="modal-sub">给 ${sup} 干的</div>
+    <div class="chips" id="taskChips"></div>
+    <div class="other-input-wrap" id="taskOtherWrap" ${presets.length === 0 ? 'class="other-input-wrap show"' : 'class="other-input-wrap"'}>
+      <input class="modal-input" id="taskOtherInput" type="text" placeholder="具体是什么..." oninput="modalState.task=this.value;checkTaskNext()">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="renderModalStep2Work()">← 返回</button>
+      <button class="btn btn-primary" id="taskNextBtn" onclick="renderModalStep4Details()" disabled>下一步</button>
+    </div>
+  `;
+  if (presets.length === 0) {
+    // free-text only — Next enabled only when user types something
+    // (the oninput handler on taskOtherInput calls checkTaskNext)
+    return;
+  }
+  const chips = document.getElementById('taskChips');
+  [...presets, '其他'].forEach(name => {
+    const c = document.createElement('div');
+    c.className = 'chip work-chip';
+    c.textContent = name;
+    c.onclick = () => chooseTask(c, name);
+    chips.appendChild(c);
+  });
+}
+
+function chooseTask(el, name) {
+  document.querySelectorAll('#taskChips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const isOther = name === '其他';
+  document.getElementById('taskOtherWrap').classList.toggle('show', isOther);
+  if (isOther) {
+    modalState.task = ''; // clear until user types
+  } else {
+    modalState.task = name;
+    const inp = document.getElementById('taskOtherInput');
+    if (inp) inp.value = '';
+  }
+  checkTaskNext();
+}
+
+function checkTaskNext() {
+  const ok = modalState.task && modalState.task.trim().length > 0;
+  document.getElementById('taskNextBtn').disabled = !ok;
+}
+
+// Step 3 fish details / Step 4 work details
+function renderModalStep3Details() {
+  modalState.step = 3;
+  setStepDots(3, 3);
+  renderDetailsStep();
+}
+
+function renderModalStep4Details() {
+  modalState.step = 4;
+  setStepDots(4, 4);
+  renderDetailsStep();
+}
+
+function goBackFromDetails() {
+  if (modalState.worked) { renderModalStep3Task(); } else { renderModalStep2Fish(); }
+}
+
+function renderDetailsStep() {
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">顺便说点什么？✏️</div>
+    <div class="modal-sub">可以不说，直接保存也行</div>
+    <textarea class="modal-textarea" id="detailsInput" placeholder="补充细节，吐槽也行..." oninput="modalState.details=this.value">${modalState.details}</textarea>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="goBackFromDetails()">← 返回</button>
+      <button class="btn btn-primary" onclick="saveEntry()">💾 保存记录</button>
+    </div>
+  `;
+}
+
+function saveEntry() {
+  const now = new Date();
+  const task = modalState.worked
+    ? (modalState.task || document.getElementById('taskOtherInput')?.value || '')
+    : null;
+  const fishOther = document.getElementById('fishOtherInput')?.value || modalState.fishOther || '';
+
+  const entry = {
+    id: generateId(),
+    date: toDateStr(now),
+    hour: modalState.hour,
+    worked: modalState.worked,
+    fish_activities: modalState.worked ? [] : [...modalState.fishActivities],
+    fish_other: modalState.worked ? '' : fishOther,
+    supervisor: modalState.worked ? modalState.supervisor : null,
+    task: task,
+    details: modalState.details || '',
+    created_at: now.toISOString(),
+  };
+
+  addLog(entry);
+  closeModal();
+  showToast('✅ 记录已保存！', 'success');
+}
+
+// ─────────────────────────────────────────────
+// SUMMARIES
+// ─────────────────────────────────────────────
+let chartToday = null, chartWeek = null, chartMonth = null;
+
+function countStats(logs) {
+  const worked = logs.filter(l => l.worked).length;
+  const fish = logs.filter(l => !l.worked).length;
+  return { worked, fish, total: logs.length };
+}
+
+function getTodayHeadline(worked, fish) {
+  if (worked + fish === 0) return { title: '今天还没有记录', sub: '等待第一次打卡...' };
+  const ratio = worked / (worked + fish);
+  if (worked === 0) return { title: '今天是完美的摸鱼日 🏆', sub: '鱼摸满了，人生赢家' };
+  if (ratio < 0.35) return { title: '今天几乎全程摸鱼 🐟', sub: '但好歹出门了，算了' };
+  if (ratio < 0.6) return { title: '今天半躺平，挺好的 🛋️', sub: '劳逸结合，科学养生' };
+  if (ratio < 1) return { title: '今天认真上班了！', sub: '老师们感谢你 🐮' };
+  return { title: '今天全勤！满分牛马 🌟', sub: '已成功打卡所有整点' };
+}
+
+function getWeekHeadline(worked, fish) {
+  if (worked + fish === 0) return { title: '本周暂无记录', sub: '先打几张卡再说' };
+  const ratio = worked / (worked + fish);
+  if (ratio < 0.3) return { title: `本周摸了 ${fish} 小时的鱼 🐟`, sub: '摸鱼界的传奇人物' };
+  if (ratio < 0.6) return { title: `本周工作 ${worked} 小时，摸鱼 ${fish} 小时`, sub: '平衡是一种艺术' };
+  return { title: `本周真・打工人！干了 ${worked} 小时`, sub: '老师们都很满意吧？' };
+}
+
+function getMonthHeadline(worked, fish) {
+  if (worked + fish === 0) return { title: '本月暂无记录', sub: '月初加油！' };
+  return { title: `本月共摸鱼 ${fish} 小时`, sub: `干活 ${worked} 小时 — 比例 ${Math.round(fish/(worked+fish)*100)}% 摸鱼率` };
+}
+
+function buildTaskList(logs) {
+  const map = {};
+  logs.filter(l => l.worked).forEach(l => {
+    const key = l.supervisor || '其他';
+    if (!map[key]) map[key] = {};
+    const t = l.task || l.details || '（未填写）';
+    map[key][t] = (map[key][t] || 0) + 1;
+  });
+  return map;
+}
+
+function renderTaskList(elId, logs) {
+  const el = document.getElementById(elId);
+  const map = buildTaskList(logs);
+  const keys = Object.keys(map);
+  if (keys.length === 0) {
+    el.innerHTML = '<div class="timeline-empty">本期无工作记录</div>';
+    return;
+  }
+  el.innerHTML = '';
+  keys.forEach(who => {
+    const tasks = Object.entries(map[who]);
+    tasks.forEach(([what, cnt]) => {
+      el.innerHTML += `
+        <div class="task-item">
+          <span class="task-who">${who}</span>
+          <span class="task-what">${what}</span>
+          <span class="task-count">${cnt}次</span>
+        </div>`;
+    });
+  });
+}
+
+function getTopFishDay(logs) {
+  const days = {};
+  logs.filter(l => !l.worked).forEach(l => {
+    days[l.date] = (days[l.date] || 0) + 1;
+  });
+  const sorted = Object.entries(days).sort((a, b) => b[1] - a[1]);
+  if (!sorted.length) return '—';
+  const d = new Date(sorted[0][0]);
+  const days2 = ['日','一','二','三','四','五','六'];
+  return `周${days2[d.getDay()]}`;
+}
+
+function getTopBoss(logs) {
+  const map = {};
+  logs.filter(l => l.worked && l.supervisor).forEach(l => {
+    map[l.supervisor] = (map[l.supervisor] || 0) + 1;
+  });
+  const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  return sorted.length ? sorted[0][0] : '—';
+}
+
+function makeOrUpdateChart(chartRef, canvasId, type, data, options) {
+  if (chartRef) chartRef.destroy();
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  return new Chart(ctx, { type, data, options });
+}
+
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { callbacks: {} } },
+};
+
+function renderTodaySummary() {
+  const today = toDateStr(new Date());
+  const logs = getLogsForDate(today);
+  const { worked, fish } = countStats(logs);
+  const hl = getTodayHeadline(worked, fish);
+  document.getElementById('todayHeadline').innerHTML =
+    `<div class="headline-text">${hl.title}</div><div class="headline-sub">${hl.sub}</div>`;
+  document.getElementById('stat-today-work').textContent = worked;
+  document.getElementById('stat-today-fish').textContent = fish;
+  const rate = CHECK_HOURS.length;
+  document.getElementById('stat-today-rate').textContent =
+    logs.length ? Math.round(logs.length / rate * 100) + '%' : '0%';
+
+  // donut chart
+  chartToday = makeOrUpdateChart(chartToday, 'chartToday', 'doughnut', {
+    labels: ['干活', '摸鱼'],
+    datasets: [{
+      data: [worked || 0.001, fish || 0.001],
+      backgroundColor: ['rgba(79,70,229,0.75)', 'rgba(249,115,22,0.75)'],
+      borderColor: ['#4f46e5', '#f97316'],
+      borderWidth: 2,
+      hoverOffset: 6,
+    }]
+  }, {
+    ...CHART_DEFAULTS,
+    cutout: '72%',
+    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
+  });
+
+  // timeline
+  const tl = document.getElementById('todayTimeline');
+  if (logs.length === 0) {
+    tl.innerHTML = '<div class="timeline-empty">今天还没有打卡记录 🐟</div>';
+  } else {
+    const sorted = [...logs].sort((a, b) => a.hour - b.hour);
+    tl.innerHTML = sorted.map(l => {
+      const type = l.worked ? 'work' : 'fish';
+      const main = l.worked
+        ? `给 <strong>${l.supervisor}</strong> 做 ${l.task || '（未填写）'}`
+        : `摸鱼：${l.fish_activities.join('、') || '（未填写）'}${l.fish_other ? ' — ' + l.fish_other : ''}`;
+      const sub = l.details ? `备注：${l.details}` : '';
+      return `<div class="tl-item">
+        <div class="tl-hour">${l.hour}:00</div>
+        <div class="tl-dot ${type}"></div>
+        <div class="tl-body">
+          <div class="tl-main">${main}</div>
+          ${sub ? `<div class="tl-sub">${sub}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderWeekSummary() {
+  const weekStart = getWeekStart(new Date());
+  const logs = getLogsForWeek(weekStart);
+  const { worked, fish } = countStats(logs);
+  const hl = getWeekHeadline(worked, fish);
+  document.getElementById('weekHeadline').innerHTML =
+    `<div class="headline-text">${hl.title}</div><div class="headline-sub">${hl.sub}</div>`;
+  document.getElementById('stat-week-work').textContent = worked;
+  document.getElementById('stat-week-fish').textContent = fish;
+  document.getElementById('stat-week-topfish').textContent = getTopFishDay(logs);
+
+  // bar chart: 7 days
+  const dayLabels = ['周一','周二','周三','周四','周五','周六','周日'];
+  const wStart = new Date(weekStart);
+  const workedArr = [], fishArr = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(wStart); d.setDate(d.getDate() + i);
+    const dl = getLogsForDate(toDateStr(d));
+    workedArr.push(dl.filter(l => l.worked).length);
+    fishArr.push(dl.filter(l => !l.worked).length);
+  }
+
+  chartWeek = makeOrUpdateChart(chartWeek, 'chartWeek', 'bar', {
+    labels: dayLabels,
+    datasets: [
+      { label: '干活', data: workedArr, backgroundColor: 'rgba(79,70,229,0.7)', borderRadius: 6, borderSkipped: false },
+      { label: '摸鱼', data: fishArr,   backgroundColor: 'rgba(249,115,22,0.7)', borderRadius: 6, borderSkipped: false },
+    ]
+  }, {
+    ...CHART_DEFAULTS,
+    scales: {
+      x: { stacked: true, ticks: { color: '#7066a0' }, grid: { color: '#e4deff' } },
+      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1 }, grid: { color: '#e4deff' }, beginAtZero: true },
+    },
+    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
+  });
+
+  renderTaskList('weekTaskList', logs);
+}
+
+function renderMonthSummary() {
+  const now = new Date();
+  const logs = getLogsForMonth(now.getFullYear(), now.getMonth());
+  const { worked, fish } = countStats(logs);
+  const hl = getMonthHeadline(worked, fish);
+  document.getElementById('monthHeadline').innerHTML =
+    `<div class="headline-text">${hl.title}</div><div class="headline-sub">${hl.sub}</div>`;
+  document.getElementById('stat-month-work').textContent = worked;
+  document.getElementById('stat-month-fish').textContent = fish;
+  document.getElementById('stat-month-boss').textContent = getTopBoss(logs);
+
+  // bar chart: up to 5 weeks
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+  const weeks = [];
+  let cur = new Date(getWeekStart(firstDay));
+  while (cur.getMonth() <= now.getMonth() || cur.getFullYear() < now.getFullYear()) {
+    weeks.push(new Date(cur));
+    cur.setDate(cur.getDate() + 7);
+    if (weeks.length >= 6) break;
+  }
+  const wLabels = weeks.map((w, i) => `第${i+1}周`);
+  const wWorked = weeks.map(w => {
+    const ws = toDateStr(w);
+    return getLogsForWeek(ws).filter(l => l.worked).length;
+  });
+  const wFish = weeks.map(w => {
+    const ws = toDateStr(w);
+    return getLogsForWeek(ws).filter(l => !l.worked).length;
+  });
+
+  chartMonth = makeOrUpdateChart(chartMonth, 'chartMonth', 'bar', {
+    labels: wLabels,
+    datasets: [
+      { label: '干活', data: wWorked, backgroundColor: 'rgba(79,70,229,0.7)', borderRadius: 6, borderSkipped: false },
+      { label: '摸鱼', data: wFish,   backgroundColor: 'rgba(249,115,22,0.7)', borderRadius: 6, borderSkipped: false },
+    ]
+  }, {
+    ...CHART_DEFAULTS,
+    scales: {
+      x: { stacked: true, ticks: { color: '#7066a0' }, grid: { color: '#e4deff' } },
+      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1 }, grid: { color: '#e4deff' }, beginAtZero: true },
+    },
+    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
+  });
+
+  renderTaskList('monthTaskList', logs);
+}
+
+function renderAllLogs() {
+  const logs = [...getLogs()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const el = document.getElementById('allLogsList');
+  if (logs.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="es-icon">🐟</div><div class="es-text">还没有任何记录</div></div>';
+    return;
+  }
+  el.innerHTML = logs.map(l => {
+    const type = l.worked ? 'work' : 'fish';
+    const main = l.worked
+      ? `✅ 干活 — ${l.supervisor} / ${l.task || '（未填写）'}`
+      : `🐟 摸鱼 — ${l.fish_activities.join('、') || '（未填写）'}`;
+    const sub = l.details ? `备注：${l.details}` : '';
+    return `<div class="tl-item">
+      <div class="tl-hour" style="width:80px;font-size:11px;color:var(--text3)">${l.date}<br>${l.hour}:00</div>
+      <div class="tl-dot ${type}"></div>
+      <div class="tl-body">
+        <div class="tl-main">${main}</div>
+        ${sub ? `<div class="tl-sub">${sub}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSummaries() {
+  renderTodaySummary();
+  renderWeekSummary();
+  renderMonthSummary();
+  renderAllLogs();
+  updateLeftBottom();
+}
+
+// ─────────────────────────────────────────────
+// LEFT BOTTOM UPDATE
+// ─────────────────────────────────────────────
+function updateLeftBottom() {
+  const today = toDateStr(new Date());
+  const logs = getLogsForDate(today);
+  const worked = logs.filter(l => l.worked).length;
+  const fish = logs.filter(l => !l.worked).length;
+  document.getElementById('workedCount').textContent = worked;
+  document.getElementById('fishCount').textContent = fish;
+
+  // Missed check-ins
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const passedHours = CHECK_HOURS.filter(ch => {
+    if (ch < h) return true;
+    if (ch === h && m >= 3) return true;
+    return false;
+  });
+  const missed = passedHours.filter(ch => !hasLoggedThisHour(ch, today)).length;
+  const missedBadge = document.getElementById('missedBadge');
+  if (missed > 0) {
+    missedBadge.style.display = 'inline-flex';
+    document.getElementById('missedCount').textContent = missed;
+  } else {
+    missedBadge.style.display = 'none';
+  }
+}
+
+// ─────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'week') renderWeekSummary();
+  if (name === 'month') renderMonthSummary();
+  if (name === 'all') renderAllLogs();
+}
+
+// ─────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────
+function exportLogs() {
+  const data = JSON.stringify(getLogs(), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `work-logs-${toDateStr(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📦 导出成功！', 'info');
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+function init() {
+  // Set initial gradient immediately (before first tickClock)
+  const now0 = new Date();
+  const initState = getTimeState(now0.getHours(), now0.getMinutes());
+  document.getElementById('leftPanel').style.background = STATE_CONFIG[initState].grad;
+
+  // Initial clock tick
+  tickClock();
+  // Clock + check-in polling: every second (check-in fires on m<3 within CHECK_HOURS)
+  setInterval(tickClock, 1000);
+
+  // Meme
+  renderMeme(0);
+  startMemeRotation();
+
+  // Summaries
+  renderSummaries();
+
+  // Page-load check-in
+  checkOnLoad();
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
