@@ -147,7 +147,6 @@ header {
   transition: background 0.6s ease;
 }
 
-/* Gradient background set via JS on .left-panel */
 .left-panel::before {
   content: '';
   position: absolute;
@@ -156,7 +155,6 @@ header {
   transition: opacity 0.6s;
 }
 
-/* Decorative blobs */
 .left-panel .blob1,
 .left-panel .blob2 {
   position: absolute;
@@ -227,7 +225,6 @@ header {
   box-shadow: 0 8px 32px rgba(0,0,0,0.12);
   transition: opacity 0.4s;
 }
-/* Speech bubble tail */
 .meme-card::after {
   content: '';
   position: absolute;
@@ -585,7 +582,6 @@ header {
 }
 .modal-overlay.open .modal { transform: translateY(0) scale(1); }
 
-/* Progress bar steps */
 .modal-steps {
   display: flex;
   align-items: center;
@@ -788,8 +784,174 @@ header {
   padding: 28px 20px;
   color: var(--text3);
 }
-.empty-state .es-icon { font-size: 32px; margin-bottom: 8px; }
-.empty-state .es-text { font-size: 13px; }
+.empty-state .es-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-state .es-text { font-size: 14px; }
+
+/* ── FONT SIZE UPGRADES ── */
+html, body { font-size: 15px; }
+.tl-main { font-size: 14px; }
+.tl-sub  { font-size: 13px; }
+.tab-btn { font-size: 14px; }
+.stat-card .stat-label { font-size: 12px; }
+.stat-card .stat-val   { font-size: 32px; }
+.stat-card .stat-unit  { font-size: 13px; }
+.chart-card .chart-title { font-size: 12px; }
+.timeline-title { font-size: 12px; }
+.summary-headline .headline-text { font-size: 18px; }
+.summary-headline .headline-sub  { font-size: 13px; }
+.task-item { font-size: 14px; }
+.meme-text { font-size: 16px; line-height: 1.85; }
+.state-display .state-title { font-size: 28px; }
+.state-display .state-sub   { font-size: 14px; }
+.mini-pill { font-size: 13px; }
+.section-label { font-size: 12px; }
+.modal-q { font-size: 21px; }
+.modal-sub { font-size: 14px; }
+.chip { font-size: 14px; }
+.btn { font-size: 14px; }
+.yn-btn { font-size: 16px; }
+
+/* ── SLOT TRACKER ── */
+.slot-tracker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.slot-box {
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 4px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.25s;
+  gap: 5px;
+  cursor: default;
+}
+.slot-box .slot-time  { font-size: 11px; font-weight: 700; color: var(--text2); }
+.slot-box .slot-emoji { font-size: 20px; line-height: 1; }
+.slot-box .slot-lbl   { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; }
+.slot-box.worked { background: var(--work-lt); border-color: var(--work); }
+.slot-box.worked .slot-lbl { color: var(--work); }
+.slot-box.fish   { background: var(--fish-lt); border-color: var(--fish); }
+.slot-box.fish   .slot-lbl { color: var(--fish); }
+.slot-box.missed { background: #fef2f2; border-color: #fca5a5; }
+.slot-box.missed .slot-lbl { color: #ef4444; }
+.slot-box.future { opacity: 0.4; }
+
+/* ── RATIO BAR ── */
+.ratio-bar-wrap { }
+.ratio-bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 600; }
+.ratio-bar {
+  height: 10px;
+  border-radius: 8px;
+  background: var(--fish-lt);
+  overflow: hidden;
+}
+.ratio-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--work), #8b5cf6);
+  transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ── WEEK DAY BARS ── */
+.day-bars { display: flex; flex-direction: column; gap: 12px; }
+.day-bar-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+}
+.day-bar-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+.day-bar-row.today .day-bar-label { color: var(--work); }
+.day-bar-track {
+  height: 22px;
+  border-radius: 11px;
+  background: var(--surface2);
+  overflow: hidden;
+  display: flex;
+  border: 1px solid var(--border);
+}
+.day-bar-work {
+  height: 100%;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  flex-shrink: 0;
+}
+.day-bar-fish {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316, #ef4444);
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  flex-shrink: 0;
+}
+.day-bar-meta { font-size: 12px; color: var(--text2); text-align: right; }
+
+/* ── MONTH CALENDAR ── */
+.cal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+.cal-head {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  padding: 4px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.cal-day, .cal-empty {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid transparent;
+  transition: transform 0.15s;
+}
+.cal-empty { background: transparent; }
+.cal-day:hover { transform: scale(1.12); z-index: 1; position: relative; }
+.cal-day.cal-work { background: var(--work-lt); color: var(--work); border-color: rgba(79,70,229,0.25); }
+.cal-day.cal-fish { background: var(--fish-lt); color: var(--fish); border-color: rgba(249,115,22,0.25); }
+.cal-day.cal-mix  { background: #ecfdf5; color: var(--green); border-color: rgba(16,185,129,0.25); }
+.cal-day.cal-today { box-shadow: 0 0 0 2px var(--work); font-weight: 800; }
+
+/* ── FISH TAG CLOUD ── */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--fish-lt);
+  color: var(--fish);
+  border: 1px solid rgba(249,115,22,0.25);
+}
+.tag-pill .tag-ct {
+  background: rgba(249,115,22,0.2);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
 </style>
 </head>
 <body>
@@ -823,10 +985,8 @@ header {
           <div class="state-sub" id="stateSub">加油，牛马！</div>
         </div>
         <div class="meme-card">
-          <div class="meme-label">今日毒鸡汤</div>
           <div class="meme-text" id="memeText">正在加载...</div>
         </div>
-        <div class="meme-nav" id="memeNav"></div>
       </div>
       <div class="left-bottom">
         <div class="progress-today" id="progressToday">
@@ -876,9 +1036,15 @@ header {
             <div class="stat-unit">共6次</div>
           </div>
         </div>
+        <!-- slot tracker -->
+        <div class="timeline-card">
+          <div class="timeline-title">时段状态</div>
+          <div class="slot-tracker" id="slotTracker" style="margin-top:4px"></div>
+        </div>
         <div class="chart-card">
           <div class="chart-title">今日构成</div>
-          <div class="chart-wrap"><canvas id="chartToday"></canvas></div>
+          <div class="ratio-bar-wrap" id="todayRatioBar" style="margin-bottom:14px"></div>
+          <div class="chart-wrap" style="height:140px"><canvas id="chartToday"></canvas></div>
         </div>
         <div class="timeline-card">
           <div class="timeline-title">打卡记录</div>
@@ -909,9 +1075,14 @@ header {
             <div class="stat-unit">&nbsp;</div>
           </div>
         </div>
+        <!-- day bars -->
+        <div class="timeline-card">
+          <div class="timeline-title">本周每日对比</div>
+          <div class="day-bars" id="weekDayBars" style="margin-top:4px"></div>
+        </div>
         <div class="chart-card">
-          <div class="chart-title">本周每日分布</div>
-          <div class="chart-wrap"><canvas id="chartWeek"></canvas></div>
+          <div class="chart-title">本周堆叠图</div>
+          <div class="chart-wrap" style="height:140px"><canvas id="chartWeek"></canvas></div>
         </div>
         <div class="timeline-card">
           <div class="timeline-title">为谁打工</div>
@@ -942,9 +1113,14 @@ header {
             <div class="stat-unit">&nbsp;</div>
           </div>
         </div>
+        <!-- calendar heatmap -->
+        <div class="cal-card">
+          <div class="timeline-title">本月日历</div>
+          <div id="monthCal"></div>
+        </div>
         <div class="chart-card">
           <div class="chart-title">本月每周分布</div>
-          <div class="chart-wrap"><canvas id="chartMonth"></canvas></div>
+          <div class="chart-wrap" style="height:140px"><canvas id="chartMonth"></canvas></div>
         </div>
         <div class="timeline-card">
           <div class="timeline-title">为谁打工</div>
@@ -956,8 +1132,12 @@ header {
       <div class="tab-content" id="tab-all">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
           <div class="section-label" style="margin:0;border:none">所有打卡记录（最新在前）</div>
-          <button class="btn btn-ghost" style="font-size:11px;padding:5px 12px" onclick="exportLogs()">导出 JSON</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px" onclick="exportLogs()">📤 导出</button>
+            <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px" onclick="document.getElementById('importFile').click()">📥 导入</button>
+          </div>
         </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importLogs(this)">
         <div id="allLogsList"></div>
       </div>
     </div>
@@ -1022,7 +1202,6 @@ function getLogsForDate(dateStr) {
 }
 
 function getLogsForWeek(weekStartStr) {
-  // Compute end date as string to avoid UTC offset issues
   const endDate = new Date(weekStartStr + 'T00:00:00');
   endDate.setDate(endDate.getDate() + 6);
   const weekEndStr = toDateStr(endDate);
@@ -1041,92 +1220,106 @@ function generateId() {
 }
 
 // ─────────────────────────────────────────────
-// MEME SYSTEM
+// MEME SYSTEM  (one random meme per calendar day)
 // ─────────────────────────────────────────────
-const MEMES = {
-  morning: [
-    "早上好！牛马们，新的一天开始了 🌅\n别急，先看看手机再说",
-    "Good morning!\nAnother day, another ¥0/hr（实习生泪目）",
-    "9点了。装作认真工作的时间到了 🐮",
-    "上班第一步：泡茶\n上班第二步：发呆\n上班第三步：装作在看文件",
-  ],
-  working: [
-    "感谢老板给机会\n感谢自己今天没躺平 💪",
-    "I'm not lazy,\nI'm on energy-saving mode 🔋 1%",
-    "努力工作是为了\n让老板买更好的车 🚗",
-    "打工人打工魂\n打工人要有精气神！",
-    "No one:\n...\nMe at 10:03am: pretending to read docs",
-    "工作再忙\n也要记得摸鱼 🐟",
-    "每天都在用生命换money\n但money在哪里？",
-    "心在摸鱼\n人在工位\n完美的平衡",
-  ],
-  fish: [
-    "摸鱼不是懒，是在充电 ⚡",
-    "The fish won't catch itself 🐟",
-    "在公司发呆的第N天\n工资照样打进来 😌",
-    "Productivity is a spectrum\nand I am at one end of it",
-    "躺平就是我的工作态度\n反了？",
-    "摸鱼摸得好\n下班下得早",
-    "鱼：被我摸了\n工作：还没开始\n状态：极佳",
-  ],
-  lunch: [
-    "午休时间！牛马也要充电 🍜",
-    "不好好午睡\n下午怎么有力气摸鱼",
-    "Lunch break =\nthe only meeting I enjoy ☕",
-    "午饭吃什么\n是人生最重要的问题",
-    "饭后不宜工作\n科学建议先休息两小时",
-  ],
-  off: [
-    "自由了！短暂的自由...\n明天见 👋",
-    "I survived another day\nof late-stage capitalism 🎉",
-    "下班后的一小时\n顶上班时的三小时",
-    "牛马下班了\n明天继续 🐂",
-    "Clock out.\nUnbothered. Moisturized. Thriving.",
-    "终于可以做\n一个完整的人了",
-    "下班快乐\n明天悲剧",
-  ],
-};
+const ALL_MEMES = [
+  // 摸鱼哲学
+  "摸鱼不是懒，是以柔克刚 🐟",
+  "The fish won't catch itself.\nBut also… does it need to be caught?",
+  "鱼：被我摸了\n工作：还没开始\n状态：极佳 ✨",
+  "躺平是一种生活态度\n不是你的，就是别人的生产力",
+  "上班如上坟，但坟不用打卡",
+  "我不是不努力，我只是在等天时地利人和",
+  "Productivity is a spectrum.\nI am at one end of it.",
+  "摸鱼摸得好，下班下得早",
+  "摸鱼第一步：打开文档\n第二步：最小化文档\n第三步：入定",
+  // 打工人日常
+  "打工人打工魂\n打工人也要有灵魂",
+  "感谢老板给机会\n感谢自己今天没辞职",
+  "努力工作是为了让老板买更好的车 🚗\n而我坐地铁",
+  "工资到账的一刻：我热爱这份工作\n第二天：我要辞职",
+  "老板说：你是公司最重要的资产\n我：那能不能不要折旧",
+  "每天都在用生命换money\n但money在哪里？💸",
+  "打工人的快乐就是\n周五下午下班前的那五分钟",
+  "No one:\n...\nMe at 10:03am: pretending to read docs",
+  "I'm not lazy,\nI'm on energy-saving mode 🔋 1%",
+  "心在摸鱼，人在工位\n完美的平衡",
+  "工作再忙，也要记得摸鱼 🐟",
+  // 实习生专属
+  "实习生的日常：\n帮打印 → 帮订盒饭 → 再帮打印",
+  "Good morning!\nAnother day, another ¥0/hr（实习生泪目）",
+  "简历上：积极主动，吃苦耐劳\n实际：靠，又要打印",
+  "实习报告：本周主要负责\n1. 看大家工作\n2. 装作在工作",
+  "问：实习生能学到什么？\n答：去哪儿订外卖最好吃",
+  "毕业设计：如何在实习中\n做到既不出错也不出彩",
+  // 哲学与社会
+  "上班前：钱不是万能的\n上班后：但没有钱是万万不能的",
+  "资本主义让我们出卖时间\n我决定尽量少卖一点",
+  "Clock out.\nUnbothered. Moisturized. Thriving. 🌟",
+  "I survived another day\nof late-stage capitalism 🎉",
+  "Work-life balance:\nI work, then I balance on my couch",
+  "努力不一定成功，但不努力很舒服",
+  "人生苦短，不如摸鱼",
+  // 时间感悟
+  "9点了。装作认真工作的时间到了 🐮",
+  "上班第一步：泡茶\n第二步：发呆\n第三步：假装在思考",
+  "会议的本质：\n把能用邮件说的事变成一小时",
+  "老板：这个很紧急！\n我：好的\n（三天后）好的",
+  "同事问：你在忙吗？\n我：（正在摸鱼）\n我：嗯，有点",
+  // 午休
+  "午休不睡，下午崩溃，这是科学",
+  "Lunch break = the only meeting I enjoy ☕",
+  "饭后不宜工作\n建议休息至少两小时（自拟标准）",
+  "午饭吃什么\n是今天最重要的决策",
+  "不好好午睡，下午哪来力气摸鱼？",
+  // 下班
+  "自由了！短暂的自由…\n明天见 👋",
+  "下班后的一小时\n顶上班时的三小时",
+  "牛马准时下班\n是对自己最起码的尊重",
+  "5点了。\n我人已经不在这里了（精神上）",
+  "下班快乐，明天悲剧",
+  // 情绪价值
+  "有没有一种可能：我适合不上班",
+  "越工作越觉得，钱真的很重要",
+  "偶尔摸鱼是为了更好地干活\n（这是我说的）",
+  "The best part of Monday\nis that it's almost Tuesday",
+  "If stress burned calories,\nI'd be invisible by now",
+  "某日工作日志：\n9:00 到了 | 9:05 喝水 | 9:10 发呆\n完",
+  "工作的意义：让周末更有意义",
+  "我的工作状态：\n用10%的努力换100%的工资\n（这只是理想）",
+  "年轻人嘛，要敢于躺平",
+  "今天也要好好摸鱼 🐟✨",
+  "人生不过是一场大型打卡游戏",
+  // 更多金句
+  "既然选择了远方\n就他妈先摸一会儿鱼",
+  "加班是资本的陷阱\n我选择及时脱身",
+  "Nobody told me there'd be days like these\n（但我早就知道了）",
+  "早安！愿你今天\n假装努力工作得心应手",
+  "此刻的我，只是\n一具在工位上占位的躯壳",
+  "不积极不消极\n中性偏躺",
+  "对工作保持热爱\n对摸鱼保持专业",
+  "今日份人生感悟：\n钱难挣，屎难吃，班难上",
+  "Working hard or\nhardly working?\n（答案你懂的）",
+  "实习的第N天\n我学会了最重要的技能：\n装忙",
+];
 
-let currentMemeCategory = 'working';
-let currentMemeIdx = 0;
-let memeTimer = null;
-
-function getMemesForState(state) {
-  const map = { morning: 'morning', active: 'working', fish_active: 'fish', lunch: 'lunch', off: 'off' };
-  return MEMES[map[state] || 'working'];
+function getDailyMeme() {
+  const today = toDateStr(new Date());
+  let hash = 5381;
+  for (let i = 0; i < today.length; i++) {
+    hash = ((hash << 5) + hash) ^ today.charCodeAt(i);
+  }
+  return ALL_MEMES[Math.abs(hash) % ALL_MEMES.length];
 }
 
-function renderMeme(idx) {
-  const memes = getMemesForState(currentMemeCategory);
-  const text = memes[idx % memes.length];
-  document.getElementById('memeText').textContent = text;
-  // dots
-  const nav = document.getElementById('memeNav');
-  nav.innerHTML = '';
-  memes.forEach((_, i) => {
-    const d = document.createElement('div');
-    d.className = 'meme-dot' + (i === idx % memes.length ? ' active' : '');
-    d.onclick = () => { currentMemeIdx = i; renderMeme(i); };
-    nav.appendChild(d);
-  });
-}
-
-function nextMeme() {
-  const memes = getMemesForState(currentMemeCategory);
-  currentMemeIdx = (currentMemeIdx + 1) % memes.length;
-  renderMeme(currentMemeIdx);
-}
-
-function startMemeRotation() {
-  if (memeTimer) clearInterval(memeTimer);
-  memeTimer = setInterval(nextMeme, 5 * 60 * 1000); // every 5 min
-}
-
-function setMemeCategory(cat) {
-  if (cat === currentMemeCategory) return;
-  currentMemeCategory = cat;
-  currentMemeIdx = 0;
-  renderMeme(0);
+function renderDailyMeme() {
+  const el = document.getElementById('memeText');
+  el.style.opacity = '0';
+  el.style.transition = 'opacity 0.4s';
+  setTimeout(() => {
+    el.textContent = getDailyMeme();
+    el.style.opacity = '1';
+  }, 200);
 }
 
 // ─────────────────────────────────────────────
@@ -1144,13 +1337,13 @@ function getTimeState(h, m) {
 }
 
 const STATE_CONFIG = {
-  morning: { icon: '☀️', title: '早上好', sub: '先别急着上班~', badge: '☀ 上班前', badgeClass: 'morning', meme: 'morning',
+  morning: { icon: '☀️', title: '早上好', sub: '先别急着上班~', badge: '☀ 上班前', badgeClass: 'morning',
              grad: 'linear-gradient(145deg,#ffd89b,#ff9a9e)' },
-  active:  { icon: '🐮', title: '上班中', sub: '加油，牛马！', badge: '▶ 上班中', badgeClass: 'active', meme: 'working',
+  active:  { icon: '🐮', title: '上班中', sub: '加油，牛马！', badge: '▶ 上班中', badgeClass: 'active',
              grad: 'linear-gradient(145deg,#a18cd1,#fbc2eb)' },
-  lunch:   { icon: '🍜', title: '午休中', sub: '别打扰我，在充电', badge: '🍜 午休', badgeClass: 'lunch', meme: 'lunch',
+  lunch:   { icon: '🍜', title: '午休中', sub: '别打扰我，在充电', badge: '🍜 午休', badgeClass: 'lunch',
              grad: 'linear-gradient(145deg,#84fab0,#8fd3f4)' },
-  off:     { icon: '🎉', title: '下班啦！', sub: '逃离牛棚，见到明天', badge: '🎉 下班了', badgeClass: 'off', meme: 'off',
+  off:     { icon: '🎉', title: '下班啦！', sub: '逃离牛棚，见到明天', badge: '🎉 下班了', badgeClass: 'off',
              grad: 'linear-gradient(145deg,#fccb90,#d57eeb)' },
 };
 
@@ -1166,7 +1359,6 @@ function tickClock() {
 
   const state = getTimeState(h, m);
 
-  // Update state display if changed
   if (state !== lastState) {
     lastState = state;
     const cfg = STATE_CONFIG[state];
@@ -1177,11 +1369,9 @@ function tickClock() {
     badge.textContent = cfg.badge;
     badge.className = `status-badge ${cfg.badgeClass}`;
     document.getElementById('leftPanel').style.background = cfg.grad;
-    setMemeCategory(cfg.meme);
     updateLeftBottom();
   }
 
-  // Check-in trigger: within first 3 min of a check hour
   if (m < 3 && state === 'active') {
     const key = `${toDateStr(now)}-${h}`;
     if (CHECK_HOURS.includes(h) && lastCheckinCheck !== key && !modalOpen) {
@@ -1194,7 +1384,6 @@ function tickClock() {
   }
 }
 
-// On page load: check if there's a missed/due check-in right now
 function checkOnLoad() {
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes();
@@ -1229,10 +1418,56 @@ const SUPERVISORS = ['陆莹', '敖雪', '陈诚', '庄宁', '其他'];
 
 let modalState = {};
 
+const SLOTS = [
+  { label: '9:00–10:00',  checkHour: 10 },
+  { label: '10:00–11:00', checkHour: 11 },
+  { label: '13:00–14:00', checkHour: 14 },
+  { label: '14:00–15:00', checkHour: 15 },
+  { label: '15:00–16:00', checkHour: 16 },
+  { label: '16:00–17:00', checkHour: 17 },
+];
+
 function openManualCheckin() {
+  modalOpen = true;
+  setStepDots(3, 0);
+  const today = toDateStr(new Date());
   const now = new Date();
-  const h = now.getHours();
-  showCheckInModal(h);
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-q">补填哪个时段？🗓️</div>
+    <div class="modal-sub">选择要记录的小时段</div>
+    <div class="chips" id="slotPickerChips"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="slotPickerNext" disabled onclick="slotPickerConfirm()">下一步</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+
+  const chips = document.getElementById('slotPickerChips');
+  let selectedHour = null;
+  SLOTS.forEach(slot => {
+    const c = document.createElement('div');
+    const alreadyDone = hasLoggedThisHour(slot.checkHour, today);
+    const startHour = slot.checkHour - 1;
+    const slotPassed = nowMins >= startHour * 60 + 10;
+    c.className = 'chip work-chip' + (alreadyDone ? ' selected' : '');
+    c.style.opacity = alreadyDone ? '0.5' : '1';
+    c.textContent = slot.label + (alreadyDone ? ' ✓' : '');
+    c.onclick = () => {
+      document.querySelectorAll('#slotPickerChips .chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      selectedHour = slot.checkHour;
+      document.getElementById('slotPickerNext').disabled = false;
+    };
+    chips.appendChild(c);
+  });
+
+  window.slotPickerConfirm = () => {
+    if (!selectedHour) return;
+    showCheckInModal(selectedHour);
+  };
 }
 
 function showCheckInModal(hour) {
@@ -1259,15 +1494,14 @@ function setStepDots(total, current) {
   }
 }
 
-// Step 1: Yes/No
 function renderModalStep1() {
   modalState.step = 1;
   setStepDots(3, 1);
-  const now = new Date();
   const h = modalState.hour;
+  const startH = h - 1;
   document.getElementById('modalBody').innerHTML = `
     <div class="modal-q">这个小时你干活了吗？🤔</div>
-    <div class="modal-sub">${h}:00 — ${h+1}:00 打卡</div>
+    <div class="modal-sub">${startH}:00 — ${h}:00 · 整点打卡</div>
     <div class="yesno">
       <button class="yn-btn" onclick="step1Choose(true)">
         <span class="yn-icon">✅</span>
@@ -1293,7 +1527,6 @@ function step1Choose(worked) {
   }
 }
 
-// Step 2 fish: what did you do
 function renderModalStep2Fish() {
   modalState.step = 2;
   setStepDots(3, 2);
@@ -1340,7 +1573,6 @@ function toggleFishChip(el, val) {
   document.getElementById('fishNextBtn').disabled = modalState.fishActivities.length === 0;
 }
 
-// Step 2 work: who did you work for
 function renderModalStep2Work() {
   modalState.step = 2;
   setStepDots(4, 2);
@@ -1373,7 +1605,7 @@ function chooseSupervisor(el, name) {
   const isOther = name === '其他';
   document.getElementById('supOtherWrap').classList.toggle('show', isOther);
   if (isOther) {
-    modalState.supervisor = ''; // wait for text input
+    modalState.supervisor = '';
   } else {
     modalState.supervisor = name;
     const inp = document.getElementById('supOtherInput');
@@ -1387,7 +1619,6 @@ function checkSupervisorNext() {
   document.getElementById('supNextBtn').disabled = !ok;
 }
 
-// Step 3 work: which task
 function renderModalStep3Task() {
   modalState.step = 3;
   setStepDots(4, 3);
@@ -1406,8 +1637,6 @@ function renderModalStep3Task() {
     </div>
   `;
   if (presets.length === 0) {
-    // free-text only — Next enabled only when user types something
-    // (the oninput handler on taskOtherInput calls checkTaskNext)
     return;
   }
   const chips = document.getElementById('taskChips');
@@ -1426,7 +1655,7 @@ function chooseTask(el, name) {
   const isOther = name === '其他';
   document.getElementById('taskOtherWrap').classList.toggle('show', isOther);
   if (isOther) {
-    modalState.task = ''; // clear until user types
+    modalState.task = '';
   } else {
     modalState.task = name;
     const inp = document.getElementById('taskOtherInput');
@@ -1440,7 +1669,6 @@ function checkTaskNext() {
   document.getElementById('taskNextBtn').disabled = !ok;
 }
 
-// Step 3 fish details / Step 4 work details
 function renderModalStep3Details() {
   modalState.step = 3;
   setStepDots(3, 3);
@@ -1582,10 +1810,10 @@ function getTopBoss(logs) {
   return sorted.length ? sorted[0][0] : '—';
 }
 
-function makeOrUpdateChart(chartRef, canvasId, type, data, options) {
+function makeOrUpdateChart(chartRef, canvasId, type, data, options, plugins = []) {
   if (chartRef) chartRef.destroy();
   const ctx = document.getElementById(canvasId).getContext('2d');
-  return new Chart(ctx, { type, data, options });
+  return new Chart(ctx, { type, data, options, plugins });
 }
 
 const CHART_DEFAULTS = {
@@ -1596,6 +1824,8 @@ const CHART_DEFAULTS = {
 
 function renderTodaySummary() {
   const today = toDateStr(new Date());
+  const now = new Date();
+  const nowH = now.getHours(), nowM = now.getMinutes();
   const logs = getLogsForDate(today);
   const { worked, fish } = countStats(logs);
   const hl = getTodayHeadline(worked, fish);
@@ -1603,27 +1833,79 @@ function renderTodaySummary() {
     `<div class="headline-text">${hl.title}</div><div class="headline-sub">${hl.sub}</div>`;
   document.getElementById('stat-today-work').textContent = worked;
   document.getElementById('stat-today-fish').textContent = fish;
-  const rate = CHECK_HOURS.length;
   document.getElementById('stat-today-rate').textContent =
-    logs.length ? Math.round(logs.length / rate * 100) + '%' : '0%';
+    logs.length ? Math.round(logs.length / CHECK_HOURS.length * 100) + '%' : '0%';
 
-  // donut chart
+  // ── Slot tracker ──
+  const st = document.getElementById('slotTracker');
+  st.innerHTML = SLOTS.map(slot => {
+    const log = logs.find(l => l.hour === slot.checkHour);
+    const startH = slot.checkHour - 1;
+    const slotEndMins = slot.checkHour * 60;
+    const nowMins = nowH * 60 + nowM;
+    let cls = 'slot-box', emoji = '⬜', lbl = '未到';
+    if (log) {
+      cls = log.worked ? 'slot-box worked' : 'slot-box fish';
+      emoji = log.worked ? '✅' : '🐟';
+      lbl = log.worked ? '干活' : '摸鱼';
+    } else if (nowMins >= slotEndMins + 3) {
+      cls = 'slot-box missed'; emoji = '❓'; lbl = '未填';
+    } else if (nowMins < startH * 60) {
+      cls = 'slot-box future'; emoji = '💤'; lbl = '未到';
+    } else {
+      emoji = '⏳'; lbl = '进行中';
+    }
+    return `<div class="${cls}">
+      <span class="slot-time">${startH}-${slot.checkHour}</span>
+      <span class="slot-emoji">${emoji}</span>
+      <span class="slot-lbl">${lbl}</span>
+    </div>`;
+  }).join('');
+
+  // ── Ratio bar ──
+  const total = worked + fish;
+  const pct = total ? Math.round(worked / total * 100) : 0;
+  document.getElementById('todayRatioBar').innerHTML = `
+    <div class="ratio-bar-labels"><span>🔵 效率 ${pct}%</span><span>干活 ${worked} · 摸鱼 ${fish}</span></div>
+    <div class="ratio-bar"><div class="ratio-bar-fill" style="width:${pct}%"></div></div>
+  `;
+
+  // ── Donut with center text plugin ──
+  const centerPlugin = {
+    id: 'centerLabel',
+    afterDraw(chart) {
+      const { ctx, chartArea: { left, right, top, bottom } } = chart;
+      const cx = (left + right) / 2, cy = (top + bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 20px Space Grotesk, sans-serif';
+      ctx.fillStyle = '#1e1a3a';
+      ctx.fillText(pct + '%', cx, cy - 8);
+      ctx.font = '11px Space Grotesk, sans-serif';
+      ctx.fillStyle = '#7066a0';
+      ctx.fillText('效率', cx, cy + 10);
+      ctx.restore();
+    }
+  };
   chartToday = makeOrUpdateChart(chartToday, 'chartToday', 'doughnut', {
     labels: ['干活', '摸鱼'],
     datasets: [{
       data: [worked || 0.001, fish || 0.001],
-      backgroundColor: ['rgba(79,70,229,0.75)', 'rgba(249,115,22,0.75)'],
-      borderColor: ['#4f46e5', '#f97316'],
-      borderWidth: 2,
-      hoverOffset: 6,
+      backgroundColor: ['rgba(79,70,229,0.8)', 'rgba(249,115,22,0.8)'],
+      borderColor: ['#fff', '#fff'],
+      borderWidth: 3,
+      hoverOffset: 8,
     }]
   }, {
     ...CHART_DEFAULTS,
-    cutout: '72%',
-    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
-  });
+    cutout: '68%',
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { color: '#7066a0', font: { size: 12 }, boxWidth: 12, padding: 16 } },
+      centerLabel: true,
+    }
+  }, [centerPlugin]);
 
-  // timeline
+  // ── Timeline ──
   const tl = document.getElementById('todayTimeline');
   if (logs.length === 0) {
     tl.innerHTML = '<div class="timeline-empty">今天还没有打卡记录 🐟</div>';
@@ -1631,12 +1913,13 @@ function renderTodaySummary() {
     const sorted = [...logs].sort((a, b) => a.hour - b.hour);
     tl.innerHTML = sorted.map(l => {
       const type = l.worked ? 'work' : 'fish';
+      const rangeLabel = `${l.hour - 1}:00 — ${l.hour}:00`;
       const main = l.worked
         ? `给 <strong>${l.supervisor}</strong> 做 ${l.task || '（未填写）'}`
-        : `摸鱼：${l.fish_activities.join('、') || '（未填写）'}${l.fish_other ? ' — ' + l.fish_other : ''}`;
+        : `摸鱼：${l.fish_activities.join('、') || '（未填写）'}${l.fish_other ? ' · ' + l.fish_other : ''}`;
       const sub = l.details ? `备注：${l.details}` : '';
       return `<div class="tl-item">
-        <div class="tl-hour">${l.hour}:00</div>
+        <div class="tl-hour">${rangeLabel}</div>
         <div class="tl-dot ${type}"></div>
         <div class="tl-body">
           <div class="tl-main">${main}</div>
@@ -1658,30 +1941,51 @@ function renderWeekSummary() {
   document.getElementById('stat-week-fish').textContent = fish;
   document.getElementById('stat-week-topfish').textContent = getTopFishDay(logs);
 
-  // bar chart: 7 days
-  const dayLabels = ['周一','周二','周三','周四','周五','周六','周日'];
+  const dayNames = ['周一','周二','周三','周四','周五','周六','周日'];
   const wStart = new Date(weekStart);
-  const workedArr = [], fishArr = [];
+  const todayStr = toDateStr(new Date());
+  const workedArr = [], fishArr = [], dateStrs = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(wStart); d.setDate(d.getDate() + i);
-    const dl = getLogsForDate(toDateStr(d));
+    const ds = toDateStr(d);
+    dateStrs.push(ds);
+    const dl = getLogsForDate(ds);
     workedArr.push(dl.filter(l => l.worked).length);
     fishArr.push(dl.filter(l => !l.worked).length);
   }
 
+  // ── Horizontal day bars ──
+  const maxVal = Math.max(...workedArr.map((w,i) => w + fishArr[i]), 1);
+  document.getElementById('weekDayBars').innerHTML = dayNames.map((name, i) => {
+    const w = workedArr[i], f = fishArr[i], total = w + f;
+    const wPct = (w / maxVal * 100).toFixed(1);
+    const fPct = (f / maxVal * 100).toFixed(1);
+    const isToday = dateStrs[i] === todayStr;
+    const meta = total ? `${w}干 ${f}摸` : '—';
+    return `<div class="day-bar-row${isToday ? ' today' : ''}">
+      <div class="day-bar-label">${name}${isToday ? ' ●' : ''}</div>
+      <div class="day-bar-track">
+        <div class="day-bar-work" style="width:${wPct}%"></div>
+        <div class="day-bar-fish" style="width:${fPct}%"></div>
+      </div>
+      <div class="day-bar-meta">${meta}</div>
+    </div>`;
+  }).join('');
+
+  // ── Stacked bar chart ──
   chartWeek = makeOrUpdateChart(chartWeek, 'chartWeek', 'bar', {
-    labels: dayLabels,
+    labels: dayNames,
     datasets: [
-      { label: '干活', data: workedArr, backgroundColor: 'rgba(79,70,229,0.7)', borderRadius: 6, borderSkipped: false },
-      { label: '摸鱼', data: fishArr,   backgroundColor: 'rgba(249,115,22,0.7)', borderRadius: 6, borderSkipped: false },
+      { label: '干活', data: workedArr, backgroundColor: 'rgba(79,70,229,0.75)', borderRadius: 6, borderSkipped: false },
+      { label: '摸鱼', data: fishArr,   backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 6, borderSkipped: false },
     ]
   }, {
     ...CHART_DEFAULTS,
     scales: {
-      x: { stacked: true, ticks: { color: '#7066a0' }, grid: { color: '#e4deff' } },
-      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1 }, grid: { color: '#e4deff' }, beginAtZero: true },
+      x: { stacked: true, ticks: { color: '#7066a0', font: { size: 12 } }, grid: { color: '#e4deff' } },
+      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1, font: { size: 12 } }, grid: { color: '#e4deff' }, beginAtZero: true },
     },
-    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
+    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 12 }, boxWidth: 12, padding: 16 } } },
   });
 
   renderTaskList('weekTaskList', logs);
@@ -1689,7 +1993,8 @@ function renderWeekSummary() {
 
 function renderMonthSummary() {
   const now = new Date();
-  const logs = getLogsForMonth(now.getFullYear(), now.getMonth());
+  const year = now.getFullYear(), month = now.getMonth();
+  const logs = getLogsForMonth(year, month);
   const { worked, fish } = countStats(logs);
   const hl = getMonthHeadline(worked, fish);
   document.getElementById('monthHeadline').innerHTML =
@@ -1698,38 +2003,63 @@ function renderMonthSummary() {
   document.getElementById('stat-month-fish').textContent = fish;
   document.getElementById('stat-month-boss').textContent = getTopBoss(logs);
 
-  // bar chart: up to 5 weeks
-  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+  // ── Calendar heatmap ──
+  const dateMap = {};
+  logs.forEach(l => {
+    if (!dateMap[l.date]) dateMap[l.date] = { w: 0, f: 0 };
+    l.worked ? dateMap[l.date].w++ : dateMap[l.date].f++;
+  });
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startDow = (firstDay.getDay() + 6) % 7; // Mon=0
+  const todayStr = toDateStr(now);
+  let calHtml = '<div class="cal-grid">';
+  ['一','二','三','四','五','六','日'].forEach(d => {
+    calHtml += `<div class="cal-head">${d}</div>`;
+  });
+  for (let i = 0; i < startDow; i++) calHtml += '<div class="cal-empty"></div>';
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const data = dateMap[ds];
+    let cls = 'cal-day';
+    if (data) {
+      if (data.w > 0 && data.f === 0) cls += ' cal-work';
+      else if (data.f > 0 && data.w === 0) cls += ' cal-fish';
+      else if (data.w > 0 && data.f > 0) cls += ' cal-mix';
+    }
+    if (ds === todayStr) cls += ' cal-today';
+    const tip = data ? `${data.w}干活 ${data.f}摸鱼` : '';
+    calHtml += `<div class="${cls}" title="${tip}">${d}</div>`;
+  }
+  calHtml += '</div>';
+  document.getElementById('monthCal').innerHTML = calHtml;
+
+  // ── Weekly stacked bar ──
+  const firstDayOfMonth = new Date(year, month, 1);
   const weeks = [];
-  let cur = new Date(getWeekStart(firstDay));
-  while (cur.getMonth() <= now.getMonth() || cur.getFullYear() < now.getFullYear()) {
+  let cur = new Date(getWeekStart(firstDayOfMonth) + 'T00:00:00');
+  while (cur.getMonth() <= month || cur.getFullYear() < year) {
     weeks.push(new Date(cur));
     cur.setDate(cur.getDate() + 7);
     if (weeks.length >= 6) break;
   }
-  const wLabels = weeks.map((w, i) => `第${i+1}周`);
-  const wWorked = weeks.map(w => {
-    const ws = toDateStr(w);
-    return getLogsForWeek(ws).filter(l => l.worked).length;
-  });
-  const wFish = weeks.map(w => {
-    const ws = toDateStr(w);
-    return getLogsForWeek(ws).filter(l => !l.worked).length;
-  });
+  const wLabels = weeks.map((_, i) => `第${i+1}周`);
+  const wWorked = weeks.map(w => getLogsForWeek(toDateStr(w)).filter(l => l.worked).length);
+  const wFish   = weeks.map(w => getLogsForWeek(toDateStr(w)).filter(l => !l.worked).length);
 
   chartMonth = makeOrUpdateChart(chartMonth, 'chartMonth', 'bar', {
     labels: wLabels,
     datasets: [
-      { label: '干活', data: wWorked, backgroundColor: 'rgba(79,70,229,0.7)', borderRadius: 6, borderSkipped: false },
-      { label: '摸鱼', data: wFish,   backgroundColor: 'rgba(249,115,22,0.7)', borderRadius: 6, borderSkipped: false },
+      { label: '干活', data: wWorked, backgroundColor: 'rgba(79,70,229,0.75)', borderRadius: 6, borderSkipped: false },
+      { label: '摸鱼', data: wFish,   backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 6, borderSkipped: false },
     ]
   }, {
     ...CHART_DEFAULTS,
     scales: {
-      x: { stacked: true, ticks: { color: '#7066a0' }, grid: { color: '#e4deff' } },
-      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1 }, grid: { color: '#e4deff' }, beginAtZero: true },
+      x: { stacked: true, ticks: { color: '#7066a0', font: { size: 12 } }, grid: { color: '#e4deff' } },
+      y: { stacked: true, ticks: { color: '#7066a0', stepSize: 1, font: { size: 12 } }, grid: { color: '#e4deff' }, beginAtZero: true },
     },
-    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 11 }, boxWidth: 12, borderRadius: 4 } } },
+    plugins: { legend: { display: true, labels: { color: '#7066a0', font: { size: 12 }, boxWidth: 12, padding: 16 } } },
   });
 
   renderTaskList('monthTaskList', logs);
@@ -1778,7 +2108,6 @@ function updateLeftBottom() {
   document.getElementById('workedCount').textContent = worked;
   document.getElementById('fishCount').textContent = fish;
 
-  // Missed check-ins
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes();
   const passedHours = CHECK_HOURS.filter(ch => {
@@ -1810,7 +2139,7 @@ function switchTab(name, btn) {
 }
 
 // ─────────────────────────────────────────────
-// EXPORT
+// EXPORT / IMPORT
 // ─────────────────────────────────────────────
 function exportLogs() {
   const data = JSON.stringify(getLogs(), null, 2);
@@ -1821,7 +2150,29 @@ function exportLogs() {
   a.download = `work-logs-${toDateStr(new Date())}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('📦 导出成功！', 'info');
+  showToast('📤 导出成功！', 'info');
+}
+
+function importLogs(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('格式不对');
+      const existing = getLogs();
+      const existingIds = new Set(existing.map(l => l.id));
+      const newOnes = imported.filter(l => l.id && !existingIds.has(l.id));
+      saveLogs([...existing, ...newOnes]);
+      renderSummaries();
+      showToast(`📥 导入成功！新增 ${newOnes.length} 条记录`, 'success');
+    } catch (err) {
+      showToast('❌ 导入失败：文件格式有误', 'info');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
 }
 
 // ─────────────────────────────────────────────
@@ -1840,27 +2191,17 @@ function showToast(msg, type = 'info') {
 // INIT
 // ─────────────────────────────────────────────
 function init() {
-  // Set initial gradient immediately (before first tickClock)
   const now0 = new Date();
   const initState = getTimeState(now0.getHours(), now0.getMinutes());
   document.getElementById('leftPanel').style.background = STATE_CONFIG[initState].grad;
 
-  // Initial clock tick
   tickClock();
-  // Clock + check-in polling: every second (check-in fires on m<3 within CHECK_HOURS)
   setInterval(tickClock, 1000);
 
-  // Meme
-  renderMeme(0);
-  startMemeRotation();
-
-  // Summaries
+  renderDailyMeme();
   renderSummaries();
-
-  // Page-load check-in
   checkOnLoad();
 
-  // Close modal on overlay click
   document.getElementById('modalOverlay').addEventListener('click', e => {
     if (e.target === document.getElementById('modalOverlay')) closeModal();
   });
